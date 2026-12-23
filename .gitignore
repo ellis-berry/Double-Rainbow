@@ -1,0 +1,15 @@
+# ufbt build output
+dist/
+
+# ufbt-generated editor config (absolute, machine-specific paths)
+.vscode/
+
+# Python helpers
+__pycache__/
+*.py[cod]
+
+# Editors / OS
+.idea/
+*.swp
+*~
+.DS_Store

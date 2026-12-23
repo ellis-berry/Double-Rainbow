@@ -1,0 +1,15 @@
+App(
+    appid="double_rainbow",
+    name="Double Rainbow",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="double_rainbow_app",
+    requires=["gui", "storage", "notification"],
+    stack_size=4 * 1024,
+    fap_category="Infrared",
+    fap_version="0.2",
+    fap_icon="double_rainbow_10px.png",
+    fap_description="Universal LED remote and IR code cycler built from Flipper-IRDB",
+    # Everything in files/ ships inside the .fap and is unpacked to the app's
+    # assets folder on first launch (read via APP_ASSETS_PATH).
+    fap_file_assets="files",
+)
