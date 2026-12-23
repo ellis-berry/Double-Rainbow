@@ -126,3 +126,15 @@ double_rainbow_10px.png  menu icon (generated, see tools/make_icon.py)
   `scenes/double_rainbow_scene_config.h`, create `scenes/double_rainbow_scene_my_feature.c`
   with `_on_enter/_on_event/_on_exit`, add a menu entry in the start scene, and
   register any new view in `double_rainbow.c`.
+
+## License
+
+Double Rainbow is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version (`GPL-3.0-or-later`). It is distributed in the hope that it will
+be useful, but WITHOUT ANY WARRANTY; see [LICENSE](LICENSE) for details.
+
+The IR code data in `files/` is generated from
+[Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB), which is dedicated to
+the public domain under CC0 1.0; the submodule keeps its own license.
