@@ -12,4 +12,7 @@ App(
     # Everything in files/ ships inside the .fap and is unpacked to the app's
     # assets folder on first launch (read via APP_ASSETS_PATH).
     fap_file_assets="files",
+    # Only C sources; tests/ (PC-only, own main()) and tools/ (Python, whose
+    # __pycache__ *.cpython-*.pyc would match "*.c*") stay out of the .fap
+    sources=["*.c", "!tests", "!tools"],
 )
