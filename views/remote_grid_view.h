@@ -1,8 +1,9 @@
 #pragma once
 
 /**
- * Grid of labelled remote buttons (3 columns x up to 4 rows) with a
- * "Sending..." progress overlay, in the spirit of the stock universal remotes.
+ * Grid of labelled remote buttons (3 columns, 4 rows visible, scrolls with a
+ * scrollbar when there are more) with a "Sending..." progress overlay, in the
+ * spirit of the stock universal remotes.
  *
  * Pure presentation: arrows move the selection, OK reports
  * RemoteGridEventPress, Back while sending reports RemoteGridEventCancel.
@@ -13,9 +14,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define REMOTE_GRID_COLS      3
-#define REMOTE_GRID_ROWS      4
-#define REMOTE_GRID_MAX_CELLS (REMOTE_GRID_COLS * REMOTE_GRID_ROWS)
+#define REMOTE_GRID_COLS         3
+#define REMOTE_GRID_VISIBLE_ROWS 4
+#define REMOTE_GRID_MAX_ROWS     8
+#define REMOTE_GRID_MAX_CELLS    (REMOTE_GRID_COLS * REMOTE_GRID_MAX_ROWS)
 
 typedef enum {
     RemoteGridEventPress,

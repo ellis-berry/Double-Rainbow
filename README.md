@@ -4,10 +4,11 @@ IR tools built on deduplicated Flipper-IRDB codes.
 
 ## Universal LED Remote
 
-A 3x4 grid of buttons: Power, On, Off, Bright+, Bright-, White, Red, Green,
-Blue, Flash, Strobe, Fade. Pressing one sends every known code for that
-function from every LED brand in IRDB (deduplicated, most common first), like
-the stock universal TV remote. Back stops a send in progress.
+A scrolling 3-column grid of 21 buttons: Power, On, Off, Bright+, Bright-,
+White, Red, Green, Blue, Yellow, Orange, Pink, Purple, Cyan, Lt Green, Lt Blue,
+Warm W, Cool W, Flash, Strobe, Fade. Pressing one sends every known code for
+that function from every LED brand in IRDB (deduplicated, most common first),
+like the stock universal TV remote. Back stops a send in progress.
 
 Button names in IRDB are sorted into functions by the regexes in
 `tools/build_universal.py` (`FUNCTIONS`); run it with `--show-unmatched 50` to
@@ -121,7 +122,7 @@ double_rainbow_10px.png  menu icon (generated, see tools/make_icon.py)
   and add one line to `double_rainbow_packs[]` in `scenes/double_rainbow_scene_start.c`.
 * **Another universal button** (e.g. Yellow): add it to `FUNCTIONS` in
   `tools/build_universal.py`, rebuild, and add a row to `universal_buttons[]`
-  in `scenes/double_rainbow_scene_universal.c` (grid holds up to 12).
+  in `scenes/double_rainbow_scene_universal.c` (the grid scrolls; up to 24).
 * **A new feature/screen**: add `ADD_SCENE(double_rainbow, my_feature, MyFeature)` to
   `scenes/double_rainbow_scene_config.h`, create `scenes/double_rainbow_scene_my_feature.c`
   with `_on_enter/_on_event/_on_exit`, add a menu entry in the start scene, and

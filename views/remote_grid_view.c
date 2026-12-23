@@ -3,9 +3,9 @@
 #include <furi.h>
 #include <gui/elements.h>
 
-#define CELL_W 42
+#define CELL_W 41 /* 3 x 41 = 123 px, leaving room for the 3 px scrollbar */
 #define CELL_H 16
-#define GRID_X 1
+#define GRID_X 0
 
 struct RemoteGridView {
     View* view;
@@ -17,6 +17,7 @@ typedef struct {
     const char* const* labels;
     uint8_t count;
     uint8_t selected;
+    uint8_t top_row; /* first visible row */
     /* sending overlay */
     bool sending;
     uint8_t sending_index;
@@ -24,11 +25,27 @@ typedef struct {
     uint32_t total;
 } RemoteGridModel;
 
+static uint8_t row_count(const RemoteGridModel* model) {
+    return (uint8_t)((model->count + REMOTE_GRID_COLS - 1) / REMOTE_GRID_COLS);
+}
+
+/* Scroll so the selected cell's row is visible. */
+static void keep_selection_visible(RemoteGridModel* model) {
+    const uint8_t row = model->selected / REMOTE_GRID_COLS;
+    if(row < model->top_row) {
+        model->top_row = row;
+    } else if(row >= model->top_row + REMOTE_GRID_VISIBLE_ROWS) {
+        model->top_row = (uint8_t)(row - REMOTE_GRID_VISIBLE_ROWS + 1);
+    }
+}
+
 static void draw_grid(Canvas* canvas, const RemoteGridModel* model) {
     canvas_set_font(canvas, FontSecondary);
-    for(uint8_t i = 0; i < model->count; i++) {
+    const uint8_t first = model->top_row * REMOTE_GRID_COLS;
+    const uint8_t last = (model->top_row + REMOTE_GRID_VISIBLE_ROWS) * REMOTE_GRID_COLS;
+    for(uint8_t i = first; i < model->count && i < last; i++) {
         int32_t x = GRID_X + (i % REMOTE_GRID_COLS) * CELL_W;
-        int32_t y = (i / REMOTE_GRID_COLS) * CELL_H;
+        int32_t y = (i / REMOTE_GRID_COLS - model->top_row) * CELL_H;
         if(i == model->selected) {
             canvas_draw_rbox(canvas, x + 1, y + 1, CELL_W - 2, CELL_H - 2, 3);
             canvas_set_color(canvas, ColorWhite);
@@ -38,6 +55,9 @@ static void draw_grid(Canvas* canvas, const RemoteGridModel* model) {
         canvas_draw_str_aligned(
             canvas, x + CELL_W / 2, y + CELL_H / 2, AlignCenter, AlignCenter, model->labels[i]);
         canvas_set_color(canvas, ColorBlack);
+    }
+    if(row_count(model) > REMOTE_GRID_VISIBLE_ROWS) {
+        elements_scrollbar(canvas, model->selected / REMOTE_GRID_COLS, row_count(model));
     }
 }
 
@@ -92,7 +112,7 @@ static bool remote_grid_view_input(InputEvent* event, void* context) {
             } else if(event->type == InputTypeShort || event->type == InputTypeRepeat) {
                 const uint8_t n = model->count;
                 const uint8_t col = model->selected % REMOTE_GRID_COLS;
-                const uint8_t rows = (n + REMOTE_GRID_COLS - 1) / REMOTE_GRID_COLS;
+                const uint8_t rows = row_count(model);
                 const uint8_t row = model->selected / REMOTE_GRID_COLS;
                 uint8_t next = model->selected;
 
@@ -126,6 +146,7 @@ static bool remote_grid_view_input(InputEvent* event, void* context) {
                 }
                 if(next >= n) next = n - 1; /* partial last row */
                 model->selected = next;
+                keep_selection_visible(model);
             }
         },
         consumed);
@@ -171,6 +192,8 @@ void remote_grid_view_set_cells(RemoteGridView* grid, const char* const* labels,
             model->labels = labels;
             model->count = count;
             if(model->selected >= count) model->selected = 0;
+            model->top_row = 0;
+            keep_selection_visible(model);
             model->sending = false;
         },
         true);
@@ -182,6 +205,7 @@ void remote_grid_view_set_selected(RemoteGridView* grid, uint8_t index) {
         RemoteGridModel * model,
         {
             if(index < model->count) model->selected = index;
+            keep_selection_visible(model);
         },
         true);
 }

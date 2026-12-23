@@ -34,6 +34,15 @@ FUNCTIONS: dict[str, str] = {
     "green": r"green|g|g ?1|green ?1",
     "blue": r"blue|b|b ?1|blue ?1",
     "white": r"white|w|white light|pure white",
+    "yellow": r"yellow|light yellow|yellow ?1",
+    "orange": r"orange|light orange|dark orange|amber|orange ?yellow|yellow ?orange",
+    "pink": r"pink|light pink|hot pink|rose",
+    "purple": r"purple|violet|magenta|light purple|dark purple|lavender|purp",
+    "cyan": r"cyan|aqua|turquoise|teal|lighter cyan",
+    "light_green": r"light ?green|lime|lime green",
+    "light_blue": r"light ?blue|lighter blue|sky ?blue|baby blue|azure",
+    "warm_white": r"warm|warm white|warm light|ww",
+    "cool_white": r"cold|cool|cold white|cool white|cool light|cw",
     "flash": r"flash|jump|jump ?[37]",
     "strobe": r"strobe",
     "fade": r"fade|fade ?[37]|smooth|gradual|breath(ing)?",
@@ -113,13 +122,13 @@ def main() -> int:
     for fn, codes in result.items():
         out = args.out_dir / f"{fn}.irpk"
         if not codes:
-            print(f"  {fn:9s}: no codes, skipped")
+            print(f"  {fn:11s}: no codes, skipped")
             continue
         cp.write_pack(codes, out)
+        raw = sum(c.kind == cp.KIND_RAW for c in codes)
+        print(f"  {fn:11s}: {len(codes):4d} unique codes ({raw} raw)  {out.stat().st_size:6d} B")
     if args.out_dir.resolve().parent == cp.PROVENANCE_FILE.parent:
         cp.write_provenance(args.irdb)
-        raw = sum(c.kind == cp.KIND_RAW for c in codes)
-        print(f"  {fn:9s}: {len(codes):4d} unique codes ({raw} raw)  {out.stat().st_size:6d} B")
 
     if args.show_unmatched:
         from collections import Counter
