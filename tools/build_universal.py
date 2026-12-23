@@ -97,7 +97,7 @@ def build(irdb: Path, sources: list[str]) -> tuple[dict[str, list[cp.Code]], dic
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--irdb", type=Path, default=cp.DEFAULT_IRDB,
-                    help="Flipper-IRDB clone (default: next to this repo)")
+                    help="Flipper-IRDB checkout (default: the repo's submodule)")
     ap.add_argument("--source", action="append", help="IRDB sub-folder(s) to include (repeatable)")
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--show-unmatched", type=int, default=0, metavar="N",
@@ -105,6 +105,8 @@ def main() -> int:
     args = ap.parse_args()
     sources = args.source or ["LED_Lighting"]
 
+    if not args.irdb.is_dir() or not any(args.irdb.iterdir()):
+        sys.exit(f"{args.irdb} is missing or empty; run: git submodule update --init")
     result, stats = build(args.irdb, sources)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     print(f"signals read: {stats['signals']}, classified: {stats['classified']}")
@@ -114,6 +116,8 @@ def main() -> int:
             print(f"  {fn:9s}: no codes, skipped")
             continue
         cp.write_pack(codes, out)
+    if args.out_dir.resolve().parent == cp.PROVENANCE_FILE.parent:
+        cp.write_provenance(args.irdb)
         raw = sum(c.kind == cp.KIND_RAW for c in codes)
         print(f"  {fn:9s}: {len(codes):4d} unique codes ({raw} raw)  {out.stat().st_size:6d} B")
 

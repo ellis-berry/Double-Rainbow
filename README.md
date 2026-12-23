@@ -45,8 +45,16 @@ most-shared first, so the common cheap-LED-strip codes come early.
 
 ## Build / run
 
-Expected layout: a [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB)
-clone next to this repo (`../Flipper-IRDB`, or pass `--irdb`).
+The app builds from the code packs committed in `files/`; Flipper-IRDB is only
+needed to regenerate them. It is a shallow git submodule pinned to the commit
+the packs were built from (recorded in `files/IRDB_SOURCE.txt`):
+
+```sh
+git submodule update --init           # fetch Flipper-IRDB (~110 MB, 1 commit deep)
+```
+
+To move to a newer IRDB: `git -C Flipper-IRDB pull --depth 1`, regenerate the
+packs, rebuild, and commit the new submodule pointer together with `files/`.
 
 ```sh
 pip install ufbt pyserial pillow      # once (ideally in a virtualenv)
@@ -95,7 +103,9 @@ views/cycler_view.[ch]   reusable "step through codes" screen (draw + input only
 views/remote_grid_view.[ch]  reusable button grid + "Sending..." progress overlay
 views/identify_view.[ch] question screen (progress, No / Resend / Yes)
 scenes/                  one file per screen; list in double_rainbow_scene_config.h
-files/*.irpk             generated code packs (do not edit by hand)
+files/*.irpk, *.irrm     generated code packs / remote index (do not edit by hand)
+files/IRDB_SOURCE.txt    IRDB commit the generated files came from
+Flipper-IRDB/            git submodule (shallow): source data for files/
 tools/build_codepack.py  IRDB -> .irpk code pack + .irrm remote index
 tools/build_universal.py IRDB -> one .irpk per universal-remote function
 tools/make_icon.py       writes double_rainbow_10px.png from ASCII art

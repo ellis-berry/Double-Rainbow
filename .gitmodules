@@ -1,0 +1,4 @@
+[submodule "Flipper-IRDB"]
+	path = Flipper-IRDB
+	url = https://github.com/Lucaslhm/Flipper-IRDB.git
+	shallow = true
