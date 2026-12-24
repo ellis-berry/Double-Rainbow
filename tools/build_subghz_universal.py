@@ -81,6 +81,7 @@ class Code:
     source: str
     duration_us: int
     sources: set[str] = field(default_factory=set)
+    names: set[str] = field(default_factory=set)  # button names (identify index)
 
 
 def fetch(commit: str) -> Path:

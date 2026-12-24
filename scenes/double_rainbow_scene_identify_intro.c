@@ -6,10 +6,18 @@ void double_rainbow_scene_identify_intro_on_enter(void* context) {
     DoubleRainbow* app = context;
     DialogEx* dialog = app->dialog;
 
-    dialog_ex_set_header(dialog, "Identify LED Lights", 64, 0, AlignCenter, AlignTop);
+    bool subghz = app->identify.medium == IdentifyMediumSubGhz;
+    dialog_ex_set_header(
+        dialog,
+        subghz ? "Sub-GHz Identify" : "Identify LED Lights",
+        64,
+        0,
+        AlignCenter,
+        AlignTop);
     dialog_ex_set_text(
         dialog,
-        "Turn the lights ON and\npoint the Flipper at them.\nWatch while codes send.",
+        subghz ? "Turn the lights ON and\nstay within a few metres.\nWatch while codes send." :
+                 "Turn the lights ON and\npoint the Flipper at them.\nWatch while codes send.",
         64,
         13,
         AlignCenter,

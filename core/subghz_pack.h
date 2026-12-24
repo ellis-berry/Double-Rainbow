@@ -3,8 +3,8 @@
 /**
  * Reader for .sgpk Sub-GHz packs produced by tools/build_subghz_universal.py.
  *
- * Packs are read front to back, one code at a time; only the current code is
- * kept in RAM.
+ * Packs are read front to back with subghz_pack_next(), or by index with
+ * subghz_pack_load(); only the current code is kept in RAM.
  */
 
 #include <stdbool.h>
@@ -50,3 +50,7 @@ uint16_t subghz_pack_count(const SubGhzPack* pack);
 
 /** Read the next code. Returns false at the end or on I/O or format errors. */
 bool subghz_pack_next(SubGhzPack* pack, SubGhzCode* out);
+
+/** Load code #index; subghz_pack_next() continues after it. The first call
+ * scans the pack once to find where each code starts. */
+bool subghz_pack_load(SubGhzPack* pack, uint16_t index, SubGhzCode* out);

@@ -60,6 +60,27 @@ from the shared code table; existing files are never overwritten.)
 Data: `files/led_lighting.irrm`, a remote index whose buttons point at codes in
 `led_lighting.irpk` instead of duplicating them.
 
+## Sub-GHz Identify Lights
+
+The same elimination for lights with RF remotes, using the same screens. It
+tries the 26 remotes captured in the `Sub-GHz/LED` folder of UberGuidoZ/Flipper
+(about 5 questions) and ends in one of two ways:
+
+- **Found it!** with Retry, Test and Save. Save writes a folder of standard
+  `.sub` files, one per button, to `/ext/subghz/<name>/`, where the stock app
+  lists them under Sub-GHz > Saved. Existing folders are never written into.
+- **No match**, when every question was answered No. Expect this often: most
+  RF remotes carry an ID of their own, so a light usually answers only to its
+  own remote, or to any remote of its model if it was built without pairing.
+
+The codes are sent with the Flipper's internal antenna; no aiming is needed,
+but stay within a few metres. Region limits apply as for the universal remote.
+
+Data: `files/subghz_led.sgpk` (codes) and `files/subghz_led.irrm` (remotes, in
+the infrared index format, ending with a button-less "No match" entry), built
+by `tools/build_subghz_identify.py`. Left out: rolling codes, and two folders
+that are tables of DIP-switch settings rather than remotes.
+
 ## LED Code Cycler controls
 
 | Button      | Action                                   |

@@ -1,5 +1,4 @@
 #include "../double_rainbow_i.h"
-#include "../core/ir_tx.h"
 
 /*
  * Identify question loop: send the engine's batch, ask "did the lights
@@ -25,10 +24,7 @@ static void show_question(DoubleRainbow* app) {
 
     char detail[2 * CODEPACK_STR_LEN + 16] = ""; /* view trims to screen width */
     if(n == 1) {
-        IrCode code;
-        if(codepack_load(s->pack, batch[0], &code)) {
-            snprintf(detail, sizeof(detail), "Code: %s (%s)", code.button, code.brand);
-        }
+        double_rainbow_identify_code_label(app, batch[0], detail, sizeof(detail));
     } else if(identify_batch_is_poor(s->engine)) {
         snprintf(detail, sizeof(detail), "On/off & brightness codes");
     } else {
@@ -37,7 +33,7 @@ static void show_question(DoubleRainbow* app) {
     identify_view_set_question(
         app->identify_view,
         identify_question_number(s->engine),
-        identify_candidate_count(s->engine),
+        double_rainbow_identify_remotes_left(app),
         n,
         detail);
 }
@@ -58,7 +54,11 @@ static void start_sending(DoubleRainbow* app) {
     identify_batch(s->engine, &n);
     s->send_pos = 0;
     s->sending = true;
-    notification_message(app->notifications, &sequence_blink_start_magenta);
+    /* Same LED colours as the universal remote: magenta infrared, cyan radio */
+    notification_message(
+        app->notifications,
+        s->medium == IdentifyMediumSubGhz ? &sequence_blink_start_cyan :
+                                            &sequence_blink_start_magenta);
     identify_view_set_progress(app->identify_view, 0, n);
     view_dispatcher_send_custom_event(app->view_dispatcher, DoubleRainbowEventIdentifySendNext);
 }
@@ -69,9 +69,8 @@ static void send_next(DoubleRainbow* app) {
 
     uint16_t n;
     const uint16_t* batch = identify_batch(s->engine, &n);
-    IrCode code;
-    if(s->send_pos < n && codepack_load(s->pack, batch[s->send_pos], &code)) {
-        ir_tx_send(&code);
+    if(s->send_pos < n) {
+        double_rainbow_identify_send(app, batch[s->send_pos]);
         furi_delay_ms(INTER_CODE_GAP_MS);
     }
     s->send_pos++;

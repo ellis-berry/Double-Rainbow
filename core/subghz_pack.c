@@ -3,12 +3,15 @@
 #include <furi.h>
 
 #define SUBGHZ_PACK_VERSION     1
+#define SUBGHZ_PACK_HEADER_SIZE 7 /* "SGPK" u8 version u16 count */
+#define SUBGHZ_PACK_CODE_HEAD   8 /* u8 kind, u8 preset, u32 frequency, u16 size */
 #define SUBGHZ_PACK_BUFFER_SIZE (SUBGHZ_PACK_MAX_RAW_TIMINGS * sizeof(int32_t))
 
 struct SubGhzPack {
     File* file;
     uint16_t count;
     uint16_t next;
+    uint32_t* offsets; /* [count], built by the first subghz_pack_load() */
     /* int32_t so raw timings can be used in place */
     int32_t buffer[SUBGHZ_PACK_MAX_RAW_TIMINGS];
 };
@@ -21,9 +24,10 @@ SubGhzPack* subghz_pack_open(Storage* storage, const char* path) {
     SubGhzPack* pack = malloc(sizeof(SubGhzPack));
     pack->file = storage_file_alloc(storage);
     pack->next = 0;
+    pack->offsets = NULL;
 
     /* "SGPK" u8 version u16 count (little endian, like the MCU) */
-    uint8_t header[7];
+    uint8_t header[SUBGHZ_PACK_HEADER_SIZE];
     if(storage_file_open(pack->file, path, FSAM_READ, FSOM_OPEN_EXISTING) &&
        read_exact(pack->file, header, sizeof(header)) && memcmp(header, "SGPK", 4) == 0 &&
        header[4] == SUBGHZ_PACK_VERSION) {
@@ -38,6 +42,7 @@ void subghz_pack_close(SubGhzPack* pack) {
     if(!pack) return;
     storage_file_close(pack->file);
     storage_file_free(pack->file);
+    free(pack->offsets);
     free(pack);
 }
 
@@ -48,8 +53,7 @@ uint16_t subghz_pack_count(const SubGhzPack* pack) {
 bool subghz_pack_next(SubGhzPack* pack, SubGhzCode* out) {
     if(pack->next >= pack->count) return false;
 
-    /* u8 kind, u8 preset, u32 frequency, u16 size */
-    uint8_t head[8];
+    uint8_t head[SUBGHZ_PACK_CODE_HEAD];
     if(!read_exact(pack->file, head, sizeof(head))) return false;
     uint16_t size = (uint16_t)(head[6] | (head[7] << 8));
     if(size == 0 || size > SUBGHZ_PACK_BUFFER_SIZE) return false;
@@ -75,4 +79,29 @@ bool subghz_pack_next(SubGhzPack* pack, SubGhzCode* out) {
         return true;
     }
     return false;
+}
+
+static bool subghz_pack_build_offsets(SubGhzPack* pack) {
+    uint32_t* offsets = malloc((pack->count ? pack->count : 1) * sizeof(uint32_t));
+    uint32_t position = SUBGHZ_PACK_HEADER_SIZE;
+    for(uint16_t i = 0; i < pack->count; i++) {
+        uint8_t head[SUBGHZ_PACK_CODE_HEAD];
+        if(!storage_file_seek(pack->file, position, true) ||
+           !read_exact(pack->file, head, sizeof(head))) {
+            free(offsets);
+            return false;
+        }
+        offsets[i] = position;
+        position += SUBGHZ_PACK_CODE_HEAD + (uint32_t)(head[6] | (head[7] << 8));
+    }
+    pack->offsets = offsets;
+    return true;
+}
+
+bool subghz_pack_load(SubGhzPack* pack, uint16_t index, SubGhzCode* out) {
+    if(index >= pack->count) return false;
+    if(!pack->offsets && !subghz_pack_build_offsets(pack)) return false;
+    if(!storage_file_seek(pack->file, pack->offsets[index], true)) return false;
+    pack->next = index;
+    return subghz_pack_next(pack, out);
 }

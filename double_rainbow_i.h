@@ -55,9 +55,18 @@ typedef enum {
 
 #define DOUBLE_RAINBOW_SAVE_NAME_LEN 25
 
+/** What an Identify session sends: the same screens serve both. */
+typedef enum {
+    IdentifyMediumIr,
+    IdentifyMediumSubGhz,
+} IdentifyMedium;
+
 /** State of the Identify feature, alive from its intro screen until the menu. */
 typedef struct {
-    Codepack* pack;      /* code table the index points into */
+    IdentifyMedium medium; /* set by the menu before the intro screen */
+    Codepack* pack;      /* IR: code table the index points into */
+    SubGhzPack* subghz_pack; /* Sub-GHz: code table the index points into */
+    SubGhzTx* subghz_tx; /* Sub-GHz: holds the radio during the session */
     RemoteIndex* index;  /* remotes as lists of code indices */
     Identify* engine;    /* elimination state */
     uint16_t send_pos;   /* next batch entry to send */
@@ -112,9 +121,23 @@ typedef struct {
     IdentifySession identify;
 } DoubleRainbow;
 
-/* double_rainbow_identify.c */
+/* double_rainbow_identify.c: everything that differs between an infrared and
+ * a Sub-GHz session, so the identify scenes do not have to care */
 bool double_rainbow_identify_open(DoubleRainbow* app);
 void double_rainbow_identify_close(DoubleRainbow* app);
+/** Transmit code #code of the session's pack (blocking). */
+bool double_rainbow_identify_send(DoubleRainbow* app, uint16_t code);
+/** Short description of one code for the question screen. */
+void double_rainbow_identify_code_label(DoubleRainbow* app, uint16_t code, char* out, size_t size);
+/** Candidates still possible, not counting the "none of these" entry. */
+uint16_t double_rainbow_identify_remotes_left(DoubleRainbow* app);
+/** True for the index's "none of these" entry (a remote without codes). */
+bool double_rainbow_identify_is_no_match(DoubleRainbow* app, uint16_t remote);
+/** Export the result as app->identify.save_name where the stock apps list it. */
+bool double_rainbow_identify_save(DoubleRainbow* app);
+/** Folder and extension the export goes to (extension "" = a folder). */
+const char* double_rainbow_identify_save_dir(const DoubleRainbow* app);
+const char* double_rainbow_identify_save_extension(const DoubleRainbow* app);
 
 /* Forward DialogEx results as DoubleRainbowEventDialog* custom events. */
 void double_rainbow_dialog_callback(DialogExResult result, void* context);

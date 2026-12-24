@@ -1,11 +1,12 @@
 #include "../double_rainbow_i.h"
-#include "../core/ir_tx.h"
 
 /*
- * Result: the identified remote's name.
+ * Result: the identified remote's name, or "No match" when the index has a
+ * "none of these" entry and every question was answered No (then only Retry
+ * and Back are offered).
  *   Retry  - start over
  *   Test   - send the remote's codes one by one to confirm the match
- *   Save   - export it to Infrared > Saved Remotes
+ *   Save   - export it to where the stock Infrared / Sub-GHz app lists it
  *   Back   - undo the last answer (handled by the question scene's on_enter)
  */
 
@@ -48,6 +49,23 @@ void double_rainbow_scene_identify_result_on_enter(void* context) {
     remote_index_get_names(
         s->index, s->result, name, sizeof(name), s->save_name, sizeof(s->save_name));
 
+    if(double_rainbow_identify_is_no_match(app, s->result)) {
+        const IdentifyData* data = remote_index_identify_data(s->index);
+        snprintf(
+            text,
+            sizeof(text),
+            "None of the %u known\nremotes changed the lights.",
+            data->remote_count - 1);
+        dialog_ex_set_header(dialog, "No match", 64, 0, AlignCenter, AlignTop);
+        dialog_ex_set_text(dialog, text, 64, 26, AlignCenter, AlignCenter);
+        dialog_ex_set_left_button_text(dialog, "Retry");
+        dialog_ex_set_result_callback(dialog, double_rainbow_dialog_callback);
+        dialog_ex_set_context(dialog, app);
+        notification_message(app->notifications, &sequence_error);
+        view_dispatcher_switch_to_view(app->view_dispatcher, DoubleRainbowViewDialog);
+        return;
+    }
+
     if(count > 1) {
         snprintf(header, sizeof(header), "Found! (%u identical)", count);
     } else {
@@ -86,9 +104,11 @@ static void send_test_code(DoubleRainbow* app) {
     }
     s->test_pos++;
 
-    IrCode code;
-    if(codepack_load(s->pack, pick, &code) && ir_tx_send(&code)) {
-        notification_message(app->notifications, &sequence_blink_magenta_10);
+    if(double_rainbow_identify_send(app, pick)) {
+        notification_message(
+            app->notifications,
+            s->medium == IdentifyMediumSubGhz ? &sequence_blink_cyan_10 :
+                                                &sequence_blink_magenta_10);
     }
 }
 
@@ -104,9 +124,10 @@ bool double_rainbow_scene_identify_result_on_event(void* context, SceneManagerEv
             app->scene_manager, DoubleRainbowSceneIdentify);
         return true;
     case DoubleRainbowEventDialogCenter: /* Test */
-        send_test_code(app);
+        if(!double_rainbow_identify_is_no_match(app, app->identify.result)) send_test_code(app);
         return true;
     case DoubleRainbowEventDialogRight: /* Save */
+        if(double_rainbow_identify_is_no_match(app, app->identify.result)) return true;
         scene_manager_next_scene(app->scene_manager, DoubleRainbowSceneIdentifySave);
         return true;
     default:

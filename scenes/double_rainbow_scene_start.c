@@ -11,6 +11,7 @@
 enum {
     MenuIndexUniversalLed,
     MenuIndexIdentifyLed,
+    MenuIndexIdentifySubGhz,
     MenuIndexPackBase, /* packs follow: MenuIndexPackBase + i */
 };
 
@@ -44,6 +45,12 @@ void double_rainbow_scene_start_on_enter(void* context) {
         MenuIndexIdentifyLed,
         double_rainbow_scene_start_submenu_callback,
         app);
+    submenu_add_item(
+        submenu,
+        "Sub-GHz Identify Lights",
+        MenuIndexIdentifySubGhz,
+        double_rainbow_scene_start_submenu_callback,
+        app);
     for(uint32_t i = 0; i < PACK_COUNT; i++) {
         submenu_add_item(
             submenu,
@@ -68,7 +75,9 @@ bool double_rainbow_scene_start_on_event(void* context, SceneManagerEvent event)
         scene_manager_next_scene(app->scene_manager, DoubleRainbowSceneUniversal);
         return true;
     }
-    if(event.event == MenuIndexIdentifyLed) {
+    if(event.event == MenuIndexIdentifyLed || event.event == MenuIndexIdentifySubGhz) {
+        app->identify.medium = event.event == MenuIndexIdentifySubGhz ? IdentifyMediumSubGhz :
+                                                                        IdentifyMediumIr;
         scene_manager_next_scene(app->scene_manager, DoubleRainbowSceneIdentifyIntro);
         return true;
     }

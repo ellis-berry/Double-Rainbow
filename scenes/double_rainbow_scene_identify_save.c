@@ -1,10 +1,10 @@
 #include "../double_rainbow_i.h"
-#include "../core/ir_file.h"
 
 /*
- * Name the identified remote and export it as a standard .ir file to
- * /ext/infrared, where the stock Infrared app lists it under Saved Remotes.
- * (FAT SD cards have no symlinks, so this is a real file built from the
+ * Name the identified remote and export it where the stock apps list it:
+ * infrared as a standard .ir file in /ext/infrared (Infrared > Saved Remotes),
+ * Sub-GHz as a folder of .sub files in /ext/subghz (Sub-GHz > Saved).
+ * (FAT SD cards have no symlinks, so these are real files built from the
  * shared code table.)
  */
 
@@ -26,9 +26,11 @@ void double_rainbow_scene_identify_save_on_enter(void* context) {
     TextInput* input = app->text_input;
 
     if(!s->validator) {
-        /* Rejects names that already exist in Saved Remotes */
-        s->validator =
-            validator_is_file_alloc_init(IR_FILE_SAVED_REMOTES_DIR, IR_FILE_EXTENSION, "");
+        /* Rejects names that already exist where the export goes */
+        s->validator = validator_is_file_alloc_init(
+            double_rainbow_identify_save_dir(app),
+            double_rainbow_identify_save_extension(app),
+            "");
     }
     text_input_set_header_text(input, "Name this remote");
     text_input_set_minimum_length(input, 1);
@@ -44,10 +46,21 @@ static void show_popup(DoubleRainbow* app, bool ok) {
     static char text[64];
     Popup* popup = app->popup;
     if(ok) {
-        snprintf(text, sizeof(text), "Infrared > Saved Remotes\n> %s", app->identify.save_name);
+        snprintf(
+            text,
+            sizeof(text),
+            "%s\n> %s",
+            app->identify.medium == IdentifyMediumSubGhz ? "Sub-GHz > Saved" :
+                                                           "Infrared > Saved Remotes",
+            app->identify.save_name);
         popup_set_header(popup, "Saved!", 64, 6, AlignCenter, AlignTop);
     } else {
-        snprintf(text, sizeof(text), "Could not write\n%s.ir", app->identify.save_name);
+        snprintf(
+            text,
+            sizeof(text),
+            "Could not write\n%s%s",
+            app->identify.save_name,
+            double_rainbow_identify_save_extension(app));
         popup_set_header(popup, "Save failed", 64, 6, AlignCenter, AlignTop);
     }
     popup_set_text(popup, text, 64, 24, AlignCenter, AlignTop);
@@ -60,7 +73,6 @@ static void show_popup(DoubleRainbow* app, bool ok) {
 
 bool double_rainbow_scene_identify_save_on_event(void* context, SceneManagerEvent event) {
     DoubleRainbow* app = context;
-    IdentifySession* s = &app->identify;
 
     if(event.type == SceneManagerEventTypeBack) {
         /* Back on the popup = same as its timeout */
@@ -74,7 +86,7 @@ bool double_rainbow_scene_identify_save_on_event(void* context, SceneManagerEven
     if(event.type != SceneManagerEventTypeCustom) return false;
 
     if(event.event == DoubleRainbowEventTextInputDone) {
-        bool ok = ir_file_save_remote(app->storage, s->index, s->pack, s->result, s->save_name);
+        bool ok = double_rainbow_identify_save(app);
         notification_message(app->notifications, ok ? &sequence_success : &sequence_error);
         /* state: 1 = saved, 2 = failed */
         scene_manager_set_scene_state(
