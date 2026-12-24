@@ -16,7 +16,10 @@ enum {
 };
 
 static const DoubleRainbowPackInfo double_rainbow_packs[] = {
-    {.label = "LED Code Cycler", .asset = APP_ASSETS_PATH("led_lighting.irpk")},
+    {.label = "LED Code Cycler",
+     .asset = APP_ASSETS_PATH("led_lighting.irpk"),
+     .subghz_asset = APP_ASSETS_PATH("subghz_led.sgpk"),
+     .subghz_index = APP_ASSETS_PATH("subghz_led.irrm")},
 };
 #define PACK_COUNT COUNT_OF(double_rainbow_packs)
 

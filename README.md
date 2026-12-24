@@ -91,7 +91,14 @@ that are tables of DIP-switch settings rather than remotes.
 | Up/Down     | auto cycling faster / slower (0.25–5 s)  |
 | Back        | back to menu                             |
 
-The header shows the position (`12/1132`). The second line shows the brand it
+The list is the 1129 infrared codes followed by the 232 Sub-GHz codes of the
+Sub-GHz identify data (`files/subghz_led.sgpk`). Stepping wraps around, so
+Left from the first code jumps to the Sub-GHz end. A Sub-GHz code shows its
+button, the remote it was captured from, and its protocol and frequency; the
+LED blinks cyan instead of magenta when it is sent. Raw captures take up to
+0.7 s each, so auto cycling cannot go faster than that on those.
+
+The header shows the position (`12/1361`). The second line shows the brand it
 came from and how many other IRDB remotes share the code. Codes are ordered
 most-shared first, so the common cheap-LED-strip codes come early.
 

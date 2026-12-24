@@ -80,7 +80,11 @@ typedef struct {
 /** A pack the code cycler can step through (see scene_start.c). */
 typedef struct {
     const char* label; /* menu text and header */
-    const char* asset; /* file in the app's assets folder */
+    const char* asset; /* IR pack in the app's assets folder */
+    /* Optional Sub-GHz codes, stepped through after the IR ones: the pack and
+     * the remote index that names its codes (both NULL if there are none) */
+    const char* subghz_asset;
+    const char* subghz_index;
 } DoubleRainbowPackInfo;
 
 typedef struct {
@@ -103,7 +107,11 @@ typedef struct {
     IrCode code;
     uint32_t index;
 
-    /* Code cycler state */
+    /* Code cycler state. Positions 0..IR count-1 are app->pack's codes, the
+     * rest are app->subghz_pack's */
+    RemoteIndex* cycler_subghz_index; /* names for the Sub-GHz codes */
+    SubGhzCode subghz_code; /* current code when it is a Sub-GHz one */
+    bool cycler_on_subghz;
     const DoubleRainbowPackInfo* pack_info; /* set by the menu before entering the cycler */
     FuriTimer* auto_timer;
     bool auto_running;
