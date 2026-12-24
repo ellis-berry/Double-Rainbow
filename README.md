@@ -14,6 +14,36 @@ Button names in IRDB are sorted into functions by the regexes in
 `tools/build_universal.py` (`FUNCTIONS`); run it with `--show-unmatched 50` to
 see which names are not covered yet.
 
+### Sub-GHz codes
+
+After a button's infrared codes, the app sends the Sub-GHz codes for the same
+function, for lights with RF remotes (the LED blinks magenta for infrared, cyan
+for Sub-GHz). They come from the `Sub-GHz/LED` folder of
+[UberGuidoZ/Flipper](https://github.com/UberGuidoZ/Flipper) (GPL-3.0), about 20
+products, at the commit recorded in `files/SUBGHZ_SOURCE.txt`:
+
+```sh
+cd tools && python3 build_subghz_universal.py --out-dir ../files/universal_led --list
+```
+
+(downloads the folder into `.cache/` on first run). 18 of the 21 buttons have
+Sub-GHz codes; they add 1-5 s to a press.
+
+Limits worth knowing:
+
+- Unlike infrared, most RF remotes carry an ID of their own. A capture of
+  someone else's remote only works on lights that accept any remote of that
+  model, so expect far fewer hits than with infrared.
+- Only fixed codes are packed (Princeton, Holtek HT12X, BinRAW and raw
+  captures). Rolling-code protocols are refused, and brute-force sets are
+  skipped.
+- A code is skipped when its frequency is not allowed in the Flipper's region
+  (315 MHz outside the Americas, for example). A Flipper whose region was never
+  provisioned (`info device` shows `hardware.region.provisioned : --`) transmits
+  nothing on Sub-GHz; connecting it to the Flipper mobile app or qFlipper sets
+  the region. The log line `DoubleRainbow: <button>: ... Sub-GHz sent n/m`
+  shows how many went out.
+
 ## Identify LED Lights
 
 Finds which IRDB remote your lights use by elimination. Each question sends a

@@ -1,0 +1,4 @@
+Sub-GHz packs (*.sgpk) were built from:
+https://github.com/UberGuidoZ/Flipper/tree/3415947d340d4fe518642079e132894940d0fcaf/Sub-GHz/LED
+commit 3415947d340d4fe518642079e132894940d0fcaf
+by tools/build_subghz_universal.py

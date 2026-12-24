@@ -17,6 +17,8 @@
 #include "core/codepack.h"
 #include "core/identify.h"
 #include "core/remote_index.h"
+#include "core/subghz_pack.h"
+#include "core/subghz_tx.h"
 #include "views/cycler_view.h"
 #include "views/remote_grid_view.h"
 #include "views/identify_view.h"
@@ -101,6 +103,10 @@ typedef struct {
     /* Universal remote state */
     bool universal_sending;
     uint8_t universal_button;
+    uint32_t universal_total; /* IR codes + Sub-GHz codes of the pressed button */
+    uint16_t universal_subghz_sent;
+    SubGhzPack* subghz_pack; /* NULL if the function has no Sub-GHz codes */
+    SubGhzTx* subghz_tx; /* holds the radio while the scene is open */
 
     /* Identify state (NULL members when not in use) */
     IdentifySession identify;

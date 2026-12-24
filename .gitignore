@@ -13,3 +13,6 @@ __pycache__/
 *.swp
 *~
 .DS_Store
+
+# Downloaded source data for the pack generators
+.cache/
